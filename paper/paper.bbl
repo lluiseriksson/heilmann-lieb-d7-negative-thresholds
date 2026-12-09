@@ -1,0 +1,35 @@
+\begin{thebibliography}{1}
+
+\bibitem{Campbell2022}
+Andrew Campbell.
+\newblock The finite free commutator and expected characteristic polynomials.
+\newblock {\em Canadian Journal of Mathematics}, 2024.
+\newblock arXiv:2208.05964.
+
+\bibitem{CMP2025}
+Andrew Campbell, Rafael Morales, and Daniel Perales.
+\newblock Expected characteristic polynomials of random matrices, finite free
+  commutators, and real-rootedness.
+\newblock {\em SIGMA. Symmetry, Integrability and Geometry: Methods and
+  Applications}, 21:035, 2025.
+
+\bibitem{Eriksson2026d6}
+Lluis Eriksson.
+\newblock Universal {Heilmann--Lieb} matching factorization,
+  orthogonal--unitary {Euler--Rolle} interlacing, and complete resolution of
+  finite free commutator real-rootedness up to dimension six.
+\newblock AIRR.SCIENCE, ARR-2026-5PE27FMFNK991A0V (v1), 2026.
+
+\bibitem{HL1972}
+Ole~J. Heilmann and Elliott~H. Lieb.
+\newblock Theory of monomer-dimer systems.
+\newblock {\em Communications in Mathematical Physics}, 25(3):190--232, 1972.
+
+\bibitem{Timofte2003}
+Vlad Timofte.
+\newblock On the positivity of symmetric polynomial functions. {Part I}:
+  General results.
+\newblock {\em Journal of Mathematical Analysis and Applications},
+  284(1):174--190, 2003.
+
+\end{thebibliography}
