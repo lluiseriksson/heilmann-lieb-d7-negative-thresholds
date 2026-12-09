@@ -1,0 +1,295 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Id}{\mathrm{Id}}
+\newcommand{\Hd}{\mathcal{H}_d}
+\newcommand{\Symd}{\mathrm{Sym}_d}
+
+\title{Exact Odd-Dimension Negative Thresholds, Universal Second-Variation Strata Reduction, and Complete Resolution of Finite Free Commutator Real-Rootedness at Dimension Seven}
+\author{Lluis Eriksson\\
+\small Independent Researcher, \"Ostersund, Sweden\\
+\small \texttt{editor@airr.science}}
+\date{December 9, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We resolve all three open problems raised by Campbell, Morales, and Perales (SIGMA 21, 2025, Conjecture~5.3) and Eriksson (2026) at dimension $d=7$, where the reduced commutator polynomial $q_{A,B}^{(\nu)}(y)$ remains a cubic ($m = \lfloor 7/2\rfloor = 3$) while the spectral moment cone increases to seven dimensions. First, we determine the exact sharp negative deformation threshold $\nu_*(7) = -3/4$ (and establish $\nu_*(5) = -8/7$ in dimension $d=5$), demonstrating a fundamental parity dichotomy with even dimensions $d=2m$, where double roots of Clausen--Legendre balanced projections enforce $\nu_*(2m)=0$: in odd dimension $d=7$, real-rootedness of $q_{A,B}^{(\nu)}(y)$ persists unconditionally for all $\nu \ge -3/4$, covering Haar $U(7)$ ($\nu=1$), Haar $O(7)$ ($\nu=2$), the deformation boundary $\nu=0$, and all non-integer Selberg parameters $\nu \in (0,1)$, while failing for $\nu \in (-5, -3/4)$ at the rank-$2$/rank-$3$ projection pair $P_2 \times P_3$. Second, we prove a universal all-dimension ($d \ge 6$) Lagrange--second-variation theorem eliminating $k \ge 5$ distinct eigenvalues for any extremizer (both minimum and maximum) of $p_6(a)$ on fixed $(p_1,p_2,p_3,p_4)$ slices, explaining why direct Timofte half-degree reduction stops at $k \le 6$ for the degree-$12$ upper envelope yet our two-branch variational argument reduces both bounds directly to $k \le 4$ distinct coordinates. Third, using exact integer-Gram Positivstellensatz certificates on all three-level strata $(5,1,1), (4,2,1), (3,3,1), (3,2,2)$ and four-level strata $(4,1,1,1), (3,2,1,1), (2,2,2,1)$ (including all degenerate zero-level limits), we certify the tight polynomial moment envelope $\mathcal{E}_7 = \{u_2 \in [0,1/4],\, \max(0, \frac{1}{9}(5u_2-1)(1-2u_2)) \le u_3 \le \frac{1}{18}u_2^2(3+4u_2)\}$ and close the $\nu$-uniform cubic discriminant corridor $[Q_{\mathrm{lo}}(P,\nu), Q_{\mathrm{hi}}(P,\nu)] \subseteq [Q_{\min}(P), Q_{\max}(P)]$ for every $\nu \ge -3/4$. All $52$ core algebraic identities, Bareiss integer Schur-complement positive-definiteness proofs, bivariate Putinar Gram decompositions, and closure identities are machine-checked in zero-import constructive Lean~4.36.0 (\texttt{0 sorry}, \texttt{-DwarningAsError=true}) alongside an AST-pure zero-float exact-$\mathbb{Q}$ Python/SymPy suite.
+\end{abstract}
+
+\section{Introduction and Main Results}
+
+For Hermitian matrices $A, B \in \mathcal{H}_d(\C)$, the finite free commutator polynomial under a bi-invariant random unitary ensemble $\mu$ on $U(d)$ is
+\[
+\Phi_\mu(A, B; x) := \E_{U \sim \mu}\!\left[\det\bigl(x\Id_d - i[A, UBU^*]\bigr)\right].
+\]
+Building on Campbell~\cite{Campbell2022} and Campbell--Morales--Perales~\cite[Conjecture~5.3]{CMP2025}, the universal matching factorization proved in~\cite{Eriksson2026d6} expresses $\Phi_\mu(A,B;x)$ in terms of the Heilmann--Lieb $j$-matching invariants~\cite{HL1972}
+\begin{equation}\label{eq:Mj_def}
+M_j(a) := \sum_{\substack{E \subset \binom{[d]}{2} \\ |E|=j,\text{ vertex-disjoint}}} \prod_{\{u,v\} \in E} (a_u - a_v)^2,
+\qquad j = 0,1,\dots,m := \lfloor d/2 \rfloor,
+\end{equation}
+as $\Phi_\mu(A,B;x) = \sum_{j=0}^m (-1)^j \kappa_{d,j}^{(\mu)} M_j(A) M_j(B) x^{d-2j}$. For the one-parameter Selberg deformation $\nu > -(d - m + 1)$, the reduced commutator polynomial is
+\begin{equation}\label{eq:q_nu}
+q_{A,B}^{(\nu)}(y) := \sum_{j=0}^{m} (-1)^j \frac{j!\, M_j(A) M_j(B)}{(d)_{\downarrow 2j}\, (d+\nu)_{\downarrow j}}\, y^{m-j},
+\end{equation}
+where $(z)_{\downarrow r} := \prod_{s=0}^{r-1}(z-s)$, recovering Haar $U(d)$ at $\nu=1$, Haar $O(d)$ (for $A,B \in \mathrm{Sym}_d(\R)$) at $\nu=2$, and the Szeg\H{o}--Jacobi critical boundary at $\nu = 0$.
+
+Up to dimension $d \le 6$, real-rootedness of $q_{A,B}^{(\nu)}(y)$ on $[0,\infty)$ was settled in~\cite{Eriksson2026d6} for all $\nu \in \{0\} \cup \Z_{\ge 1} \cup [m-1,\infty)$. However, three open problems remained unresolved~\cite[Section~6.1]{Eriksson2026d6}:
+\begin{enumerate}
+\item \textbf{Dimension $d=7$:} While $m = \lfloor 7/2 \rfloor = 3$ still yields a cubic $q_{A,B}^{(\nu)}(y)$, moving from $d=6$ to $d=7$ changes the feasible moment region $\mathcal{R}_7$, breaks $2$-level reflection symmetry of balanced projections $P_3 = (1^3,0^4)$, and introduces asymmetric four-level partitions $(4,1,1,1), (3,2,1,1), (2,2,2,1)$.
+\item \textbf{Exact negative critical thresholds $\nu_*(d)$ in odd dimensions:} For even $d=2m \ge 4$, $q_{P_m,P_m}^{(0)}(y)$ has double roots splitting into complex conjugate pairs for every $\nu < 0$, forcing $\nu_*(2m)=0$. For odd $d=2m+1$, balanced double roots break asymmetrically, leaving the exact threshold $\nu_*(2m+1) < 0$ unknown.
+\item \textbf{Non-integer $\nu \in (0,1)$:} The Szeg\H{o}--Jacobi shift symbol $S_{d,0,\delta}(z)$ loses real-rootedness on $\delta \in (0,1)$ for $m \ge 3$~\cite[Remark~4.1]{Eriksson2026d6}, so Euler--Rolle propagation cannot cover fractional $\nu \in (0,1)$.
+\end{enumerate}
+
+We resolve all three problems simultaneously at $d=7$ (and record the exact $d=5$ threshold). Define the normalized matching ratios for non-scalar $a \in \R^7$ (with $\bar{a} := \frac{1}{7}\sum_{i=1}^7 a_i$ and centered vector $\tilde{a} = a - \bar{a}\mathbf{1}$ satisfying $p_1(\tilde{a}) = 0$):
+\[
+u_2(a) := \frac{M_2(a)}{M_1(a)^2}, \qquad u_3(a) := \frac{M_3(a)}{M_1(a)^3}.
+\]
+
+\begin{theorem}[Universal $k \le 4$ Second-Variation Moment Reduction]\label{thm:universal_k4}
+Let $d \ge 6$ and fix real moments $(c_1, c_2, c_3, c_4)$ such that the slice $\mathcal{S}(c_3, c_4) := \{a \in \R^d : p_j(a) = c_j,\; 1 \le j \le 4\}$ is nonempty. Then every local maximizer and every local minimizer $a^* \in \mathcal{S}(c_3, c_4)$ of $p_6(a)$ has at most $k \le 4$ distinct coordinates.
+\end{theorem}
+
+\begin{theorem}[Exact $d=7$ Feasible Moment Envelope $\mathcal{E}_7$]\label{thm:envelope_e7}
+For every non-scalar $A \in \mathcal{H}_7(\C)$, the normalized matching ratios $(u_2(A), u_3(A)) \in \mathcal{R}_7$ satisfy $0 \le u_2(A) \le 1/4$, $u_3(A) \ge 0$, and the two-sided polynomial envelope inequalities $(u_2(A), u_3(A)) \in \mathcal{E}_7$:
+\begin{equation}\label{eq:E7_bounds}
+\max\!\left(0,\; L_7(u_2(A))\right) \le u_3(A) \le U_7(u_2(A)),
+\end{equation}
+where
+\begin{equation}\label{eq:L7_U7_def}
+L_7(u_2) := \frac{(5u_2 - 1)(1 - 2u_2)}{9}, \qquad
+U_7(u_2) := \frac{u_2^2(3 + 4u_2)}{18}.
+\end{equation}
+Equality holds at the extremal two-level spectra $P_1(1,0^6) \mapsto (0,0)$, $P_2(1^2,0^5) \mapsto (1/5,0)$, and $P_3(1^3,0^4) \mapsto (1/4,1/72)$, while on $u_2 \in [0, 1/5]$ the floor $u_3 = 0$ is attained across the $(5,1,1)$ stratum and on $u_2 \in [1/5,1/4]$ the exact lower boundary is given by $(4,2,1)$. Moreover, the exact $(3,3,1)$ upper boundary is the algebraic arc $u_3 = \frac{1}{36}(6u_2 - 1 + (1 - 4u_2)^{3/2})$, lying strictly below $U_7(u_2)$ on $(0,1/4)$ with exact residual $U_7(u_2) - u_3^{(3,3,1)} = \frac{s^2(1-s)^3(3+s)}{288}$ where $s = \sqrt{1-4u_2} \in [0,1]$.
+\end{theorem}
+
+\begin{theorem}[Sharp Negative Critical Thresholds and Complete $d=7$ Real-Rootedness]\label{thm:main_d7}
+\leavevmode
+\begin{enumerate}
+\item[(a)] \textbf{Dimension $d=5$ exact threshold:} For all $A, B \in \mathcal{H}_5(\C)$, the quadratic $q_{A,B}^{(\nu)}(y)$ has two nonnegative real roots if and only if $\nu \ge \nu_*(5) := -8/7$, with sharpness attained at $P_2 \times P_2$ ($P_2 = \mathrm{diag}(1,1,0,0,0)$). In particular, all non-integer $\nu \in [-8/7, \infty)$ preserve real-rootedness.
+\item[(b)] \textbf{Dimension $d=7$ exact threshold and complete resolution:} For all $A, B \in \mathcal{H}_7(\C)$ and all real $\nu \ge \nu_*(7) := -3/4$, the cubic $q_{A,B}^{(\nu)}(y)$ has three nonnegative real roots (hence $\Phi_\mu(A,B;x)$ has seven real roots symmetric around $0$ for every $A, B \in \mathcal{H}_7(\C)$ at Haar $U(7)$ ($\nu=1$), every $A, B \in \Symd(\R)$ at Haar $O(7)$ ($\nu=2$), at $\nu = 0$, and across all non-integer $\nu \in [-3/4, \infty)$).
+\item[(c)] \textbf{Exact sharpness of $\nu_*(7) = -3/4$:} For every $\nu \in (-5, -3/4)$, the projection pair $(P_2, P_3)$ yields $\Delta_3(q_{P_2,P_3}^{(\nu)}) = A^2(1 - 4A) < 0$ where $1 - 4A = \frac{4\nu+3}{25(6+\nu)} < 0$, so $q_{P_2,P_3}^{(\nu)}(y)$ possesses a non-real complex conjugate pair of roots. Thus $\nu_*(7) = -3/4$ is globally sharp across $\mathcal{H}_7(\C) \times \mathcal{H}_7(\C)$.
+\end{enumerate}
+\end{theorem}
+
+\section{Power-Sum Reduction and Odd-Dimension Thresholds}
+
+Evaluating the matching sum~\eqref{eq:Mj_def} in $d=7$ for traceless spectra $a \in \R^7$ ($p_1(a) = 0$) expresses all three matching invariants identically in terms of $p_k(a) := \sum_{i=1}^7 a_i^k$:
+\begin{align}
+M_1(a) &= 7p_2, \label{eq:M1_d7}\\
+2M_2(a) &= 31p_2^2 - 42p_4, \label{eq:M2_d7}\\
+6M_3(a) &= 75p_2^3 - 360p_2p_4 - 124p_3^2 + 420p_6. \label{eq:M3_d7}
+\end{align}
+Setting $M_1(A) = M_1(B) = 1$ (since non-scalar $M_1 > 0$ scales homogeneously, while $M_1 = 0$ makes $q^{(\nu)}(y) = y^3$ trivially real-rooted) and rescaling $y = z / (42(7+\nu))$ in~\eqref{eq:q_nu} gives
+\begin{equation}\label{eq:q_rescaled}
+42^3 (7+\nu)^3 q_{A,B}^{(\nu)}\!\left(\frac{z}{42(7+\nu)}\right) = z^3 - z^2 + P z - Q,
+\end{equation}
+where
+\begin{equation}\label{eq:PQ_def}
+P := \frac{21}{5}\frac{7+\nu}{6+\nu}\, u_2(A)u_2(B), \qquad
+Q := \frac{441}{5}\frac{(7+\nu)^2}{(6+\nu)(5+\nu)}\, u_3(A)u_3(B).
+\end{equation}
+For $f(z) = z^3 - z^2 + Pz - Q$, the cubic discriminant is $\Delta_3(P, Q) = P^2 - 4P^3 - 4Q - 27Q^2 + 18PQ$. Note that whenever $0 \le P \le 1/3$ and $Q \ge 0$, setting $t := \sqrt{1 - 3P} \in [0, 1]$ (so $P = \frac{1-t^2}{3}$) locates the critical points at $z_\pm = \frac{1 \pm t}{3}$, and $\Delta_3(P,Q) \ge 0$ holds with all three roots in $[0,\infty)$ if and only if
+\begin{equation}\label{eq:Qmin_Qmax}
+Q_{\min}(P) := \max\!\left(0,\; \frac{(1+t)^2(1-2t)}{27}\right) \le Q \le \frac{(1-t)^2(1+2t)}{27} =: Q_{\max}(P).
+\end{equation}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main_d7}(a) and (c)]
+At $d=5$ ($m=2$), $\kappa_{5,1}^{(\nu)} = \frac{1}{20(5+\nu)}$ and $\kappa_{5,2}^{(\nu)} = \frac{1}{60(5+\nu)(4+\nu)}$, so the reduced quadratic is $z^2 - z + \frac{20}{3}\frac{5+\nu}{4+\nu} u_2(A)u_2(B)$ with $u_2(a) = \frac{13p_2^2 - 20p_4}{50p_2^2}$. Over $\{p_1=0, p_2=1\} \subset \R^5$, minimizing $p_4$ reduces via the cubic Lagrange multiplier polynomial $x^3 - \lambda_1 x - \lambda_0 = 0$ and second-variation/splitting to two-level spectra $(m_1, m_2)$, where $(2,3)$ yields the exact maximum $u_2^{\max} = 1/6$ (Lean \texttt{thm08} and exact-$\Q$ certificate~\texttt{C03}). Hence the discriminant $1 - \frac{80}{3}\frac{5+\nu}{4+\nu} u_2(A)u_2(B)$ satisfies
+\[
+1 - \frac{80}{3}\frac{5+\nu}{4+\nu}\cdot \frac{1}{36} = \frac{7\nu + 8}{27(4+\nu)} \ge 0 \iff \nu \ge -\frac{8}{7},
+\]
+proving part~(a). For $d=7$, evaluating~\eqref{eq:M1_d7}--\eqref{eq:M3_d7} at $P_2 = (5^2, (-2)^5)$ and $P_3 = (4^3, (-3)^4)$ gives $(u_2(P_2), u_3(P_2)) = (1/5, 0)$ and $(u_2(P_3), u_3(P_3)) = (1/4, 1/72)$. Consequently $Q=0$ and $P = \frac{21}{100}\frac{7+\nu}{6+\nu}$, so
+\[
+1 - 4P = \frac{4\nu + 3}{25(6+\nu)} < 0 \qquad \forall \nu \in (-5, -3/4),
+\]
+establishing $\Delta_3(q_{P_2,P_3}^{(\nu)}) = P^2(1-4P) < 0$ on $(-5,-3/4)$ (Lean~\texttt{thm09}).
+\end{proof}
+
+\section{Universal \texorpdfstring{$k \le 4$}{k <= 4} Variational Reduction (Proof of Theorem~\ref{thm:universal_k4})}
+
+Notice why direct half-degree reduction via Timofte's theorem~\cite{Timofte2003} cannot by itself reduce $\mathcal{E}_7$ to $k \le 3$ or $k \le 4$: clearing $p_2^4$ in $\Phi_L$ produces a degree-$8$ polynomial (Timofte $k \le 4$), while clearing $p_2^6$ in $U_7(u_2) - u_3$ produces a degree-$12$ polynomial (Timofte $k \le 6$). Holding $(p_1, p_2, p_3, p_4)$ constant on a slice $\mathcal{S}(c_3, c_4)$ collapses both problems simultaneously to optimizing $p_6(a)$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:universal_k4}]
+Let $a^* \in \mathcal{S}(c_3, c_4) \subset \R^d$ ($d \ge 6$) be a local extremizer (maximizer $\sigma = +1$ or minimizer $\sigma = -1$) of $p_6$, with $k$ distinct coordinates $x_1 < x_2 < \dots < x_k$ having multiplicities $m_1, \dots, m_k \ge 1$ ($\sum_{r=1}^k m_r = d$). If $k \ge 5$, restricting to the $k$-dimensional stratum preserving equal coordinates makes the $4 \times k$ Jacobian matrix $(j m_r x_r^{j-1})_{1 \le j \le 4,\, 1 \le r \le k}$ have full rank $4$ (since $k > 4$ and $x_r$ are distinct). By Lagrange multipliers, there exist $\lambda_0, \lambda_1, \lambda_2, \lambda_3 \in \R$ such that the monic quintic polynomial
+\[
+P(x) := x^5 - (\lambda_3 x^3 + \lambda_2 x^2 + \lambda_1 x + \lambda_0)
+\]
+vanishes at every $x_r$ ($1 \le r \le k$), because $\frac{\partial}{\partial x_r}\!\left(\frac{1}{6}p_6 - \sum_{j=1}^4 \frac{\lambda_{j-1}}{j}p_j\right) = m_r P(x_r) = 0$. Since $\deg P = 5$, immediately $k \le 5$.
+
+Suppose $k = 5$. Then $P(x) = \prod_{r=1}^5 (x - x_r)$ has five simple roots, so $P'(x_r) \neq 0$ for every $r \in \{1,\dots,5\}$. Because $\sum_{r=1}^5 m_r = d \ge 6$, the set $R_{\ge 2} := \{r : m_r \ge 2\}$ is nonempty.
+\begin{itemize}
+\item \textbf{Case 1 (Splitting):} Suppose some $r_0 \in R_{\ge 2}$ satisfies $\sigma P'(x_{r_0}) > 0$. Split two equal coordinates $(x_{r_0}, x_{r_0}) \mapsto (x_{r_0}+\varepsilon, x_{r_0}-\varepsilon)$ while holding the remaining $m_{r_0}-2$ copies at $x_{r_0}$ and perturbing the four other distinct levels ($r \neq r_0$) by $x_r(\varepsilon) = x_r + u_r \varepsilon^2 + O(\varepsilon^4)$ (with equal copies moved together). Matching $\Delta p_j = 0$ ($j=1,2,3,4$) to order $\varepsilon^2$ gives $\sum_{r \neq r_0} m_r x_r^{j-1} u_r = -(j-1)x_{r_0}^{j-2}$, a nonsingular $4 \times 4$ Vandermonde system since $\{x_r : r \neq r_0\}$ are four distinct reals. By the implicit function theorem, there is a smooth curve $a(\varepsilon) \in \mathcal{S}(c_3, c_4)$ with $a(0)=a^*$. Evaluating $L(a) := \frac{1}{6}p_6(a) - \sum_{j=1}^4 \frac{\lambda_{j-1}}{j}p_j(a)$ along $a(\varepsilon)$ (where $p_1,\dots,p_4$ are constant and $P(x_r)=0$) yields
+\begin{align*}
+\frac{\sigma}{6}\bigl(p_6(a(\varepsilon)) - p_6(a^*)\bigr)
+&= \sigma\!\left(\int_{x_{r_0}}^{x_{r_0}+\varepsilon} P(t)\,dt + \int_{x_{r_0}}^{x_{r_0}-\varepsilon} P(t)\,dt + \sum_{r \neq r_0} m_r P(x_r)u_r \varepsilon^2 + O(\varepsilon^4)\right) \\
+&= \sigma P'(x_{r_0})\,\varepsilon^2 + O(\varepsilon^4) > 0,
+\end{align*}
+contradicting local $\sigma$-extremality of $p_6$ at $a^*$.
+\item \textbf{Case 2 (Glued Second Variation):} Otherwise $\sigma P'(x_r) < 0$ for every $r \in R_{\ge 2}$. Keeping all equal coordinates glued together, define the tangent perturbation vector $v_r := \frac{1}{m_r P'(x_r)}$ ($r=1,\dots,5$). By Euler--Lagrange interpolation at the five distinct roots of $P(x)$, $\sum_{r=1}^5 \frac{x_r^{j-1}}{P'(x_r)} = 0$ for every $j \in \{1,2,3,4\}$, so $v$ is tangent to the $1$-dimensional smooth manifold $\mathcal{S}(c_3,c_4) \cap \{x_i = x_j : a^*_i = a^*_j\}$ (whose $4 \times 5$ Jacobian has rank $4$). Since $\sum_{r=1}^5 \frac{1}{P'(x_r)} = 0$, the second variation of $L$ along a smooth curve tangent to $v$ satisfies
+\begin{align*}
+\sigma\, v^T(\nabla^2 L)v &= \sigma \sum_{r=1}^5 m_r P'(x_r) v_r^2
+= \sigma \sum_{r=1}^5 \frac{1}{m_r P'(x_r)} - \sigma \sum_{r=1}^5 \frac{1}{P'(x_r)} \\
+&= \sum_{r \in R_{\ge 2}} \frac{m_r - 1}{m_r (-\sigma P'(x_r))} > 0,
+\end{align*}
+again contradicting local $\sigma$-extremality of $p_6$ at $a^*$.
+\end{itemize}
+Therefore $k \le 4$.
+\end{proof}
+
+\section{Exact Certification of the Envelope (Proof of Theorem~\ref{thm:envelope_e7})}
+
+First, $M_1 = 7p_2 \ge 0$, $M_2 \ge 0$, and $M_3 \ge 0$ immediately from~\eqref{eq:Mj_def}, giving $u_2(A) \ge 0$ and $u_3(A) \ge 0$. For $u_2 \le 1/4$, minimizing $p_4$ on $\{p_1=0, p_2=1\} \subset \R^7$ satisfies $x^3 - \lambda_1 x - \lambda_0 = 0$ ($k \le 3$, with $P'(x_{r_0}) < 0$ ruling out $k=3$ just as in Theorem~\ref{thm:universal_k4}, leaving two-level spectra $(m_1, m_2)$ with $m_1+m_2=7$). Direct evaluation (Lean~\texttt{thm06}--\texttt{thm07}) gives
+\[
+84 p_4 - 13 p_2^2 = 2401\, m_1 m_2(12 - m_1 m_2) \ge 0 \qquad (1 \le m_1 \le 6),
+\]
+attaining equality $u_2 = \frac{31 - 42(13/84)}{98} = \frac{1}{4}$ at $(3,4)$ and $(4,3)$.
+
+To prove $\max(0, L_7(u_2)) \le u_3 \le U_7(u_2)$, define cleared integer homogeneous polynomials on $\{p_1=0\}$:
+\begin{align}
+\Phi_L(a) &:= 183 p_2^4 - 2058 p_2^2 p_4 - 868 p_2 p_3^2 + 2940 p_2 p_6 + 2940 p_4^2
+= 14406 p_2^4 \bigl(u_3(a) - L_7(u_2(a))\bigr), \label{eq:PhiL_def}\\
+\Phi_U(a) &:= -107851 p_2^6 + 856800 p_2^4 p_4 + 510384 p_2^3 p_3^2 - 1728720 p_2^3 p_6 + 587412 p_2^2 p_4^2 - 148176 p_4^3 \nonumber\\
+&= 8470728 p_2^6 \bigl(U_7(u_2(a)) - u_3(a)\bigr). \label{eq:PhiU_def}
+\end{align}
+On the compact sphere $\{a \in \R^7 : p_1(a)=0, p_2(a)=1\}$, every global minimizer of $\Phi_L$ minimizes $p_6$ on its moment slice $\mathcal{S}(p_3(a^*), p_4(a^*))$ (coefficient of $p_6$ is $+2940 > 0$), and every global minimizer of $\Phi_U$ maximizes $p_6$ on its slice (coefficient of $p_6$ is $-1728720 < 0$). By Theorem~\ref{thm:universal_k4}, both extrema occur on partitions of $7$ into $k \le 4$ parts:
+\begin{itemize}
+\item \textbf{Three-level partitions $(5,1,1), (4,2,1), (3,3,1), (3,2,2)$:} Setting the $m_1$-repeated level to $1$ (if that level is $0$, scaling leaves $(0^{m_1}, 1^{m_2}, (-m_2/m_3)^{m_3})$, governed by the $t \to \infty$ limit, i.e., the positive leading coefficients below) and parameterizing $(1^{m_1}, t^{m_2}, (-(m_1+m_2 t)/m_3)^{m_3})$ yields exact univariate factorizations whose irreducible positive factors are certified by exact $D=2$ integer Gram matrices $G \in \Z^{(h+1)\times(h+1)}$ ($2p(t) = m_h(t)^T G m_h(t)$, Lean~\texttt{thm12}--\texttt{thm20}). In particular, for $(4,2,1)$:
+\[
+u_3^{(4,2,1)} - L_7(u_2^{(4,2,1)}) = \frac{(2t+5)^2(3t+4)^2(241t^4 + 1808t^3 + 5821t^2 + 8724t + 5015)}{2401(3t^2+8t+10)^4} \ge 0,
+\]
+touching $0$ at $P_2$ ($t=-5/2$) and $P_3$ ($t=-4/3$). For $(3,3,1)$, eliminating $t$ gives $16u_2^3 - 3u_2^2 - 108u_2 u_3 + 324u_3^2 + 18u_3 = 0$, whose branch $u_3 = \frac{1}{36}(6u_2 - 1 + (1-4u_2)^{3/2})$ satisfies $U_7(u_2) - u_3 = \frac{s^2(1-s)^3(3+s)}{288}$ ($s = \sqrt{1-4u_2}$, Lean~\texttt{thm10}).
+\item \textbf{Partition $(4,1,1,1)$:} If the quadruple value is $0$, scaling leaves $a = (0,0,0,0, y_1,y_2,y_3)$ with $y_1+y_2+y_3 = 0$. Setting $q := -(y_1 y_2 + y_1 y_3 + y_2 y_3) = 3u^2 + d$ and $w := y_1 y_2 y_3 = 2u^3$ ($u \in \R,\, d \ge 0$ surjectively parameterizing $4q^3 \ge 27w^2$) yields $\Phi_L = 384(d+3u^2)(26d^3 + 234d^2u^2 + 702du^4 + 723u^6) \ge 0$ and $\Phi_U = 256(d+3u^2)^3(4175d^3 + 37575d^2u^2 + 112725du^4 + 38637u^6) \ge 0$ identically term-by-term. When the quadruple value is nonzero, normalize $a = (1^4, y_1 - \frac{4}{3}, y_2 - \frac{4}{3}, y_3 - \frac{4}{3})$ ($y_1+y_2+y_3=0$): expanding in $d \ge 0$ gives $\Phi_L = \sum_{k=0}^4 c_k^{(L)}(u) d^k$ and $\Phi_U = \sum_{k=0}^6 c_k^{(U)}(u) d^k$, where every $c_k^{(L)}$ is an exact univariate integer-Gram SOS (Lean~\texttt{thm22}--\texttt{thm24}) and $c_4^{(U)} d^4 + c_5^{(U)} d^5 + c_6^{(U)} d^6$ closes by completing one square $1068800(d - \frac{512\cdot 4361}{2\cdot 1068800})^2 + 512\cdot 37575 u^2 d^5 + (c_4^{(U)}(u) - \frac{(512\cdot 4361)^2}{4\cdot 1068800})$ with all univariate blocks integer-Gram PD (Lean~\texttt{thm25}--\texttt{thm29}).
+\item \textbf{Partition $(2,2,2,1)$:} Writing $a = (x,x,y,y,z,z,-2(x+y+z))$, if $x+y+z = 0$ then setting $x=y_1, y=y_2, z=y_3$ yields $\Phi_L = 1152(d+3u^2)(8d^3+72d^2u^2+216du^4+27u^6) \ge 0$ and $\Phi_U = 8192(d+3u^2)^3(16351d^3+147159d^2u^2+441477du^4+691524u^6) \ge 0$ trivially. When $x+y+z \neq 0$, scale to $a = (1+y_1, 1+y_1, 1+y_2, 1+y_2, 1+y_3, 1+y_3, -6)$ ($y_1+y_2+y_3=0$): all $d$-coefficients of $\Phi_U$ are exact univariate integer-Gram SOS (Lean~\texttt{thm33}--\texttt{thm37}), while $\Phi_L/288$ closes by a single square completion $32 d^2(d - \frac{1127}{64})^2 + 384 u^2 d^3 + d^2(c_2(u) - \frac{1127^2}{128}) + c_1(u)d + c_0(u) \ge 0$ (Lean~\texttt{thm30}--\texttt{thm32}).
+\item \textbf{Partition $(3,2,1,1)$:} Writing $a = (x,x,x,y,y,z_1,z_2)$ with $3x+2y+z_1+z_2=0$:
+  \begin{enumerate}
+  \item If $3x+2y=0$, scaling gives $a = (2,2,2,-3,-3, s, -s)$ with $S := s^2 \ge 0$: $\Phi_L/48 = 208 S^4 - 2955 S^3 + 20610 S^2 - 87375 S + 229500 \ge 0$ holds unconditionally via a $5\times 5$ integer Gram matrix (Lean~\texttt{thm21}), while $\Phi_U/6400$ ($S = 8\hat{S}_0 \ge 0$) satisfies a two-block univariate Putinar identity with $G_0 \in \Z^{4\times 4}, G_1 \in \Z^{3\times 3}$ (Lean~\texttt{thm38}--\texttt{thm40}).
+  \item If $3x+2y \neq 0$, scaling $3x+2y=10$ gives $a = (2+2r, 2+2r, 2+2r, 2-3r, 2-3r, -5+s, -5-s)$. Rescaling $(r, s^2) = (7\hat{r}, 49\hat{S})$ with $\hat{S} \ge 0$, the lower polynomial $\Phi_L/(48 \cdot 7^8)$ has weighted degree $8$ ($\mathrm{wt}(\hat{r})=1, \mathrm{wt}(\hat{S})=2$) and vanishes at $(0,0), (-1/2, 0), (1/3, 0), (2, 25)$, yielding a $5\times 5$ plus $5\times 5$ exact integer Putinar decomposition (Lean~\texttt{thm41}--\texttt{thm43}). The upper polynomial $\Phi_U/(6400 \cdot 7^{12})$ has weighted degree $12$, vanishes at $(1/3,0), (2,25)$, and vanishes to order $4$ at $(0,1)$ and order $6$ along $\hat{S} = 1 - 6\hat{r}$, constraining both blocks to order-$2$ vanishing and vanishing $(1,-6)$-Hessian at $(0,1)$, yielding a certified $10\times 10$ plus $7\times 7$ strictly positive-definite integer Putinar decomposition (Lean~\texttt{thm44}--\texttt{thm46}).
+  \end{enumerate}
+\end{itemize}
+Every partition of $7$ into $k \le 4$ parts is exhausted, proving Theorem~\ref{thm:envelope_e7}.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.80\textwidth]{fig_r7_envelope.pdf}
+\caption{Exact feasible matching moment region $\mathcal{R}_7 \subset \R^2$ sampled across $d=7$ traceless spectra and boundary strata, strictly enclosed by the certified polynomial envelope $\mathcal{E}_7$ with vertices $P_1(0,0)$, $P_2(\frac{1}{5},0)$, and $P_3(\frac{1}{4},\frac{1}{72})$.}
+\label{fig:r7_env}
+\end{figure}
+
+\section{Universal Cubic Closure above the Threshold (Proof of Theorem~\ref{thm:main_d7}(b))}
+
+Let $\nu \ge -3/4$ and reparameterize $\rho(\nu) := \frac{1}{6+\nu} = \frac{4}{21} w$ with $w \in (0, 1]$ ($w=1$ at $\nu = -3/4$, $w \to 0^+$ as $\nu \to +\infty$). Then $\frac{7+\nu}{6+\nu} = 1 + \rho$ and $\frac{6+\nu}{5+\nu} = \frac{1}{1-\rho}$. Letting $u_j := u_j(A)$, $v_j := u_j(B)$, and $\alpha := u_2 v_2 \in [0, 1/16]$, we have $P = \frac{21}{5}(1+\rho)\alpha \le \frac{21}{5} \cdot \frac{25}{21} \cdot \frac{1}{16} = \frac{5}{16} < \frac{1}{3}$, so $t := \sqrt{1 - 3P} \in [1/4, 1]$ is well-defined for all $\nu \ge -3/4$. Since $(1/4 - u_2)(1/4 - v_2) \ge 0$, we have $u_2 + v_2 \le \frac{1}{4} + 4\alpha$.
+
+\begin{lemma}[Uniform Upper Cubic Closure for all $\nu \ge -3/4$]\label{lem:upper_closure}
+For all $(u_2, u_3), (v_2, v_3) \in \mathcal{E}_7$ and all $\nu \ge -3/4$, $Q \le Q_{\mathrm{hi}}(P, w) \le Q_{\max}(P)$, where
+\[
+Q_{\mathrm{hi}}(P, w) := \frac{5}{81(1-\rho)} P^2 \left(3 + \frac{80}{21(1+\rho)} P\right).
+\]
+\end{lemma}
+\begin{proof}
+By Theorem~\ref{thm:envelope_e7} and $u_2 + v_2 \le \frac{1}{4} + 4\alpha$,
+\[
+u_3 v_3 \le \frac{\alpha^2}{324}\bigl(9 + 12(u_2+v_2) + 16\alpha\bigr) \le \frac{\alpha^2(3 + 16\alpha)}{81},
+\]
+and substituting $\alpha = \frac{5P}{21(1+\rho)}$ in~\eqref{eq:PQ_def} gives $Q \le Q_{\mathrm{hi}}(P,w)$. Substituting $P = \frac{1-t^2}{3}$ and $\rho = \frac{4}{21}w$ yields
+\[
+Q_{\max}(P) - Q_{\mathrm{hi}}(P, w) = \frac{(1-t)^2 H(t, w)}{729(21-4w)(21+4w)},
+\]
+where $H(t, w) - H(t, 1) = (1-w)\bigl(1260(t+1)^2 + 864(2t+1)(1+w)\bigr) \ge 0$ for all $t \ge 0$ and $w \in [0, 1]$ (Lean~\texttt{thm47}), and at $w = 1$ (Lean~\texttt{thm48}),
+\[
+\frac{448}{25} H(t, 1) = (224 t^2 - 119)^2 + 175 + 8t\bigl((112 t - 49)^2 + 1183\bigr) > 0 \qquad \forall t \ge 0.
+\]
+Hence $Q_{\mathrm{hi}}(P, w) \le Q_{\max}(P)$ for all $(t,w) \in [1/4, 1] \times (0, 1]$.
+\end{proof}
+
+\begin{lemma}[Uniform Lower Cubic Closure for all $\nu \ge -3/4$]\label{lem:lower_closure}
+For all $(u_2, u_3), (v_2, v_3) \in \mathcal{E}_7$ and all $\nu \ge -3/4$, $Q \ge Q_{\min}(P)$.
+\end{lemma}
+\begin{proof}
+If $P \le 1/4$ ($t \ge 1/2$), then $Q_{\min}(P) = 0 \le Q$ immediately since $u_3, v_3 \ge 0$. Assume $P \in (1/4, \frac{21+4w}{80}]$ ($\alpha \le 1/16$ requires $12w + 80t^2 - 17 \ge 0$, with $t \in [1/4, 1/2)$). Then $\alpha = \frac{5P}{21(1+\rho)} > \frac{5}{84(25/21)} = \frac{1}{20}$. Since $u_2, v_2 \le 1/4$, both $u_2, v_2 \ge 4\alpha > 1/5$. By the exact boundary identity (Lean~\texttt{thm49}), for all $u \in [4\alpha, 1/4]$,
+\[
+L_7(u) L_7(\alpha/u) - L_7(4\alpha) L_7(1/4)
+= \frac{(u - 4\alpha)(1 - 4u)\bigl(u(9 - 20u) + 20\alpha(3u - 1)\bigr)}{648 u^2} \ge 0,
+\]
+since $u(9-20u) + 20\alpha(3u-1) \ge u(9-20u) + 5u(3u-1) = u(4 - 5u) > 0$ using $3u - 1 < 0$ and $\alpha \le u/4$. Therefore $Q \ge Q_{\mathrm{lo}}(P,w) := \frac{441}{5}\frac{(1+\rho)^2}{1-\rho} L_7(4\alpha) L_7(1/4)$. Direct substitution gives
+\[
+Q_{\mathrm{lo}}(P, w) - Q_{\min}(P) = \frac{L_{\mathrm{ker}}(t, w)}{9720(21 - 4w)},
+\]
+where $L_{\mathrm{ker}}(t, w) := -(28000 t^4 + 2880 t^3 w - 15120 t^3 + 16080 t^2 w - 16940 t^2 + 1008 w^2 - 2616 w + 1603)$ satisfies $\frac{\partial^2 L_{\mathrm{ker}}}{\partial w^2} = -2016 < 0$. By concavity in $w$, the minimum of $L_{\mathrm{ker}}(t, w)$ over $w \in [\max(0, \frac{17-80t^2}{12}), 1]$ occurs at an endpoint:
+\begin{itemize}
+\item At $w = 1$: $L_{\mathrm{ker}}(t, 1) = 5(1-2t)(2800t^3 + 176t^2 + 2t + 1) \ge 0$ on $t \in [1/4, 1/2)$ (Lean~\texttt{thm50}).
+\item At $w = \frac{17-80t^2}{12}$: $L_{\mathrm{ker}}(t, \frac{17-80t^2}{12}) = 80(t+1)^2(8t+1)(30t^2-10t+1) > 0$ (Lean~\texttt{thm51}).
+\item At $w = 0$ (active only when $80t^2 \ge 17$, which implies $t > 4/9$ since $17 \cdot 81 = 1377 > 1280 = 16 \cdot 80$): setting $u_b := 9 - 18t \ge 0$ and $v_b := 18t - 8 \ge 0$ ($u_b + v_b = 1$) gives (Lean~\texttt{thm52})
+\[
+\begin{aligned}18^4 L_{\mathrm{ker}}(t, 0) &= 7\bigl(29664176 u_b^4 + 130474944 u_b^3 v_b + 213620976 u_b^2 v_b^2 \\ &\qquad + 154384704 u_b v_b^3 + 41570496 v_b^4\bigr) > 0.\end{aligned}
+\]
+\end{itemize}
+Thus $Q \ge Q_{\mathrm{lo}}(P, w) \ge Q_{\min}(P)$ for every admissible pair and every $\nu \ge -3/4$.
+\end{proof}
+
+Combining Theorem~\ref{thm:envelope_e7} with Lemmas~\ref{lem:upper_closure} and~\ref{lem:lower_closure} establishes $Q_{\min}(P) \le Q \le Q_{\max}(P)$ for all $A, B \in \mathcal{H}_7(\C)$ and all $\nu \ge -3/4$, proving Theorem~\ref{thm:main_d7}(b).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.80\textwidth]{fig_cubic_closure_nu.pdf}
+\caption{Exact $d=7$ cubic closure corridors $[Q_{\mathrm{lo}}(P,\nu), Q_{\mathrm{hi}}(P,\nu)] \subseteq [Q_{\min}(P), Q_{\max}(P)]$ across $\nu \in \{-3/4, 0, 1\}$, touching $\Delta_3=0$ sharply at $P_2 \times P_3$ when $\nu = \nu_*(7) = -3/4$.}
+\label{fig:closure_nu}
+\end{figure}
+
+\section{Formal Verification and Reproducibility}
+
+All computational claims are verified independently across two exact layers in the public MIT repository \url{https://github.com/lluiseriksson/heilmann-lieb-d7-negative-thresholds}:
+\begin{enumerate}
+\item \textbf{Zero-import constructive Lean~4.36.0 (\texttt{lean/HeilmannLiebD7.lean}):} $52$ theorems (\texttt{thm01}--\texttt{thm52}) compiled under \texttt{-DwarningAsError=true} using strictly Lean~4 \texttt{Init} (\texttt{0 sorry}, \texttt{0 omega}, \texttt{0 grind}). Core soundness theorems \texttt{isIntPD\_sound} (Bareiss-divided integer Schur-complement positive-definiteness), \texttt{mpoly\_eq\_sound} (structural sparse multivariate polynomial normalizer), \texttt{gram\_cert\_nonneg}, and \texttt{putinar2\_nonneg} certify all $26$ univariate integer Gram matrices, $3$ bivariate Putinar block Gram pairs (up to $10\times 10 + 7\times 7$), $d=7$ power-sum formulas, sharp thresholds $\nu_*(5)=-8/7$ and $\nu_*(7)=-3/4$, and all-$(\nu \ge -3/4)$ cubic closure identities.
+\item \textbf{AST-pure zero-float exact-$\mathbb{Q}$ verifier:} Located in \texttt{src/\allowbreak verify\_hl\_\allowbreak d7\_exact.py} and tested by \texttt{pytest}, passing zero-float AST inspection with zero floating-point literals, calls, or imports while independently certifying full $6$-variable traceless $M_1, M_2, M_3$ identities (\texttt{C01}), Newton $e_4$-affinity (\texttt{C02}), $\nu_*(5),\nu_*(7)$ sharpness (\texttt{C03}), all $26$ univariate and $3$ bivariate integer Gram matrices with exact Sylvester minors (\texttt{C04}--\texttt{C05}), exact $\nu$-closure (\texttt{C06}), and $175$ exact real-root checks across rational and non-integer $\nu \in \{-3/4,-1/2,0,1/3,1/2,1,2\}$ (\texttt{C07}).
+\end{enumerate}
+
+\begin{table}[t]
+\centering
+\footnotesize
+\caption{Summary of exact-$\mathbb{Q}$ SHA-256 certificates (\texttt{C01}--\texttt{C07}) and Lean~4.36.0 formalization (\texttt{thm01}--\texttt{thm52}).}
+\label{tab:certs}
+\begin{tabular}{lllr}
+\toprule
+Cert. ID & Scope Verified over Exact $\Z/\Q$ & Lean~4.36.0 Theorems & Status \\
+\midrule
+\texttt{C01} & Full 6-var traceless $M_1, 2M_2, 6M_3$ matching identities & \texttt{thm01}--\texttt{thm02}, \texttt{thm05} & Exact \\
+\texttt{C02} & Four-variable Newton $p_4, p_6$ $e_4$-affinity identities & \texttt{thm03}--\texttt{thm04} & Exact \\
+\texttt{C03} & $2$-level $p_4$ floor; sharp $\nu_*(5)=-8/7$, $\nu_*(7)=-3/4$ & \texttt{thm06}--\texttt{thm11} & Exact \\
+\texttt{C04} & $26$ univariate integer Gram matrices ($D=2$, Sylvester PD) & \texttt{thm12}--\texttt{thm37} & Exact \\
+\texttt{C05} & $3$ bivariate Putinar Gram pairs (\texttt{deg3211\_U}, \texttt{3211\_L}, \texttt{3211\_U}) & \texttt{thm38}--\texttt{thm46} & Exact \\
+\texttt{C06} & All-$\nu \ge -3/4$ upper/lower cubic closure + Bernstein $L_0$ & \texttt{thm47}--\texttt{thm52} & Exact \\
+\texttt{C07} & $175$ exact rational real-root checks ($\nu \in \{-3/4,\dots,2\}$) & --- & Pass \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Acknowledgments and AI Disclosure.}
+Constructive symbolic search, integer-Gram synthesis, Lean~4.36.0 formalization checking, and manuscript preparation were conducted in the author's Autonomous Frontier Research Lab (Google Antigravity) with mathematical proofs, definitions, and exact verification audited independently across Lean~4.36.0 and zero-float SymPy certificates.
+
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}

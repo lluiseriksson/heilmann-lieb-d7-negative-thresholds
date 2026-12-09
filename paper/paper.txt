@@ -1,0 +1,887 @@
+AIRR.SCIENCE · ARR-2026-6TTXG0YYT88RV8QR v1 [Mathematics] 9 Dec 2026
+
+Exact Odd-Dimension Negative Thresholds, Universal
+Second-Variation Strata Reduction, and Complete Resolution of
+Finite Free Commutator Real-Rootedness at Dimension Seven
+Lluis Eriksson
+Independent Researcher, Östersund, Sweden
+editor@airr.science
+
+December 9, 2026
+
+Abstract
+We resolve all three open problems raised by Campbell, Morales, and Perales (SIGMA
+21, 2025, Conjecture 5.3) and Eriksson (2026) at dimension d = 7, where the reduced
+(ν)
+commutator polynomial qA,B (y) remains a cubic (m = ⌊7/2⌋ = 3) while the spectral moment
+cone increases to seven dimensions. First, we determine the exact sharp negative deformation
+threshold ν∗ (7) = −3/4 (and establish ν∗ (5) = −8/7 in dimension d = 5), demonstrating a
+fundamental parity dichotomy with even dimensions d = 2m, where double roots of Clausen–
+Legendre balanced projections enforce ν∗ (2m) = 0: in odd dimension d = 7, real-rootedness
+(ν)
+of qA,B (y) persists unconditionally for all ν ≥ −3/4, covering Haar U (7) (ν = 1), Haar O(7)
+(ν = 2), the deformation boundary ν = 0, and all non-integer Selberg parameters ν ∈ (0, 1),
+while failing for ν ∈ (−5, −3/4) at the rank-2/rank-3 projection pair P2 × P3 . Second, we
+prove a universal all-dimension (d ≥ 6) Lagrange–second-variation theorem eliminating k ≥
+5 distinct eigenvalues for any extremizer (both minimum and maximum) of p6 (a) on fixed
+(p1 , p2 , p3 , p4 ) slices, explaining why direct Timofte half-degree reduction stops at k ≤ 6 for
+the degree-12 upper envelope yet our two-branch variational argument reduces both bounds
+directly to k ≤ 4 distinct coordinates. Third, using exact integer-Gram Positivstellensatz
+certificates on all three-level strata (5, 1, 1), (4, 2, 1), (3, 3, 1), (3, 2, 2) and four-level strata
+(4, 1, 1, 1), (3, 2, 1, 1), (2, 2, 2, 1) (including all degenerate zero-level limits), we certify the
+tight polynomial moment envelope E7 = {u2 ∈ [0, 1/4], max(0, 91 (5u2 − 1)(1 − 2u2 )) ≤ u3 ≤
+1 2
+18 u2 (3 + 4u2 )} and close the ν-uniform cubic discriminant corridor [Qlo (P, ν), Qhi (P, ν)] ⊆
+[Qmin (P ), Qmax (P )] for every ν ≥ −3/4. All 52 core algebraic identities, Bareiss integer
+Schur-complement positive-definiteness proofs, bivariate Putinar Gram decompositions, and
+closure identities are machine-checked in zero-import constructive Lean 4.36.0 (0 sorry,
+-DwarningAsError=true) alongside an AST-pure zero-float exact-Q Python/SymPy suite.
+
+1
+
+Introduction and Main Results
+
+For Hermitian matrices A, B ∈ Hd (C), the finite free commutator polynomial under a biinvariant random unitary ensemble µ on U (d) is
+Φµ (A, B; x) := EU ∼µ det xIdd − i[A, U BU ∗ ] .
+
+
+
+
+Building on Campbell [1] and Campbell–Morales–Perales [2, Conjecture 5.3], the universal
+matching factorization proved in [3] expresses Φµ (A, B; x) in terms of the Heilmann–Lieb jmatching invariants [4]
+Mj (a) :=
+
+X
+
+Y
+
+E⊂( )
+|E|=j, vertex-disjoint
+
+{u,v}∈E
+
+[d]
+2
+
+(au − av )2 ,
+
+1
+
+j = 0, 1, . . . , m := ⌊d/2⌋,
+
+(1)
+
+(µ)
+
+j
+d−2j . For the one-parameter Selberg deformaas Φµ (A, B; x) = m
+j=0 (−1) κd,j Mj (A)Mj (B)x
+tion ν > −(d − m + 1), the reduced commutator polynomial is
+
+P
+
+(ν)
+
+qA,B (y) :=
+
+m
+X
+
+(−1)j
+
+j=0
+
+j! Mj (A)Mj (B) m−j
+y
+,
+(d)↓2j (d + ν)↓j
+
+(2)
+
+where (z)↓r := r−1
+s=0 (z − s), recovering Haar U (d) at ν = 1, Haar O(d) (for A, B ∈ Symd (R))
+at ν = 2, and the Szegő–Jacobi critical boundary at ν = 0.
+(ν)
+Up to dimension d ≤ 6, real-rootedness of qA,B (y) on [0, ∞) was settled in [3] for all ν ∈
+{0} ∪ Z≥1 ∪ [m − 1, ∞). However, three open problems remained unresolved [3, Section 6.1]:
+Q
+
+(ν)
+
+1. Dimension d = 7: While m = ⌊7/2⌋ = 3 still yields a cubic qA,B (y), moving from
+d = 6 to d = 7 changes the feasible moment region R7 , breaks 2-level reflection symmetry
+of balanced projections P3 = (13 , 04 ), and introduces asymmetric four-level partitions
+(4, 1, 1, 1), (3, 2, 1, 1), (2, 2, 2, 1).
+2. Exact negative critical thresholds ν∗ (d) in odd dimensions: For even d = 2m ≥ 4,
+(0)
+qPm ,Pm (y) has double roots splitting into complex conjugate pairs for every ν < 0, forcing
+ν∗ (2m) = 0. For odd d = 2m + 1, balanced double roots break asymmetrically, leaving
+the exact threshold ν∗ (2m + 1) < 0 unknown.
+3. Non-integer ν ∈ (0, 1): The Szegő–Jacobi shift symbol Sd,0,δ (z) loses real-rootedness on
+δ ∈ (0, 1) for m ≥ 3 [3, Remark 4.1], so Euler–Rolle propagation cannot cover fractional
+ν ∈ (0, 1).
+We resolve all three problems simultaneously at d = 7 (and record the exact d = 5 threshold).
+P
+Define the normalized matching ratios for non-scalar a ∈ R7 (with ā := 71 7i=1 ai and centered
+vector ã = a − ā1 satisfying p1 (ã) = 0):
+u2 (a) :=
+
+M2 (a)
+,
+M1 (a)2
+
+u3 (a) :=
+
+M3 (a)
+.
+M1 (a)3
+
+Theorem 1.1 (Universal k ≤ 4 Second-Variation Moment Reduction). Let d ≥ 6 and fix real
+moments (c1 , c2 , c3 , c4 ) such that the slice S(c3 , c4 ) := {a ∈ Rd : pj (a) = cj , 1 ≤ j ≤ 4} is
+nonempty. Then every local maximizer and every local minimizer a∗ ∈ S(c3 , c4 ) of p6 (a) has at
+most k ≤ 4 distinct coordinates.
+Theorem 1.2 (Exact d = 7 Feasible Moment Envelope E7 ). For every non-scalar A ∈ H7 (C),
+the normalized matching ratios (u2 (A), u3 (A)) ∈ R7 satisfy 0 ≤ u2 (A) ≤ 1/4, u3 (A) ≥ 0, and
+the two-sided polynomial envelope inequalities (u2 (A), u3 (A)) ∈ E7 :
+max(0, L7 (u2 (A))) ≤ u3 (A) ≤ U7 (u2 (A)),
+where
+L7 (u2 ) :=
+
+(5u2 − 1)(1 − 2u2 )
+,
+9
+
+U7 (u2 ) :=
+
+u22 (3 + 4u2 )
+.
+18
+
+(3)
+
+(4)
+
+Equality holds at the extremal two-level spectra P1 (1, 06 ) 7→ (0, 0), P2 (12 , 05 ) 7→ (1/5, 0), and
+P3 (13 , 04 ) 7→ (1/4, 1/72), while on u2 ∈ [0, 1/5] the floor u3 = 0 is attained across the (5, 1, 1)
+stratum and on u2 ∈ [1/5, 1/4] the exact lower boundary is given by (4, 2, 1). Moreover, the exact
+1
+(3, 3, 1) upper boundary is the algebraic arc u3 = 36
+(6u2 − 1 + (1 − 4u2 )3/2 ), lying strictly below
+2
+3 (3+s)
+√
+(3,3,1)
+U7 (u2 ) on (0, 1/4) with exact residual U7 (u2 ) − u3
+= s (1−s)
+where s = 1 − 4u2 ∈
+288
+[0, 1].
+Theorem 1.3 (Sharp Negative Critical Thresholds and Complete d = 7 Real-Rootedness).
+2
+
+(ν)
+
+(a) Dimension d = 5 exact threshold: For all A, B ∈ H5 (C), the quadratic qA,B (y) has
+two nonnegative real roots if and only if ν ≥ ν∗ (5) := −8/7, with sharpness attained at
+P2 × P2 (P2 = diag(1, 1, 0, 0, 0)). In particular, all non-integer ν ∈ [−8/7, ∞) preserve
+real-rootedness.
+(b) Dimension d = 7 exact threshold and complete resolution: For all A, B ∈ H7 (C)
+(ν)
+and all real ν ≥ ν∗ (7) := −3/4, the cubic qA,B (y) has three nonnegative real roots (hence
+Φµ (A, B; x) has seven real roots symmetric around 0 for every A, B ∈ H7 (C) at Haar
+U (7) (ν = 1), every A, B ∈ Symd (R) at Haar O(7) (ν = 2), at ν = 0, and across all
+non-integer ν ∈ [−3/4, ∞)).
+(c) Exact sharpness of ν∗ (7) = −3/4: For every ν ∈ (−5, −3/4), the projection pair
+(ν)
+(ν)
+4ν+3
+(P2 , P3 ) yields ∆3 (qP2 ,P3 ) = A2 (1 − 4A) < 0 where 1 − 4A = 25(6+ν)
+< 0, so qP2 ,P3 (y)
+possesses a non-real complex conjugate pair of roots. Thus ν∗ (7) = −3/4 is globally sharp
+across H7 (C) × H7 (C).
+
+2
+
+Power-Sum Reduction and Odd-Dimension Thresholds
+
+Evaluating the matching sum (1) in d = 7 for traceless spectra a ∈ R7 (p1 (a) = 0) expresses all
+P
+three matching invariants identically in terms of pk (a) := 7i=1 aki :
+M1 (a) = 7p2 ,
+
+(5)
+
+2M2 (a) = 31p22 − 42p4 ,
+6M3 (a) = 75p32 − 360p2 p4 − 124p23 + 420p6 .
+
+(6)
+(7)
+
+Setting M1 (A) = M1 (B) = 1 (since non-scalar M1 > 0 scales homogeneously, while M1 = 0
+makes q (ν) (y) = y 3 trivially real-rooted) and rescaling y = z/(42(7 + ν)) in (2) gives
+(ν)
+42 (7 + ν)3 qA,B
+3
+
+where
+P :=
+
+
+
+21 7 + ν
+u2 (A)u2 (B),
+5 6+ν
+
+z
+42(7 + ν)
+
+
+
+Q :=
+
+= z 3 − z 2 + P z − Q,
+
+(8)
+
+441
+(7 + ν)2
+u3 (A)u3 (B).
+5 (6 + ν)(5 + ν)
+
+(9)
+
+For f (z) = z 3 −z 2 +P z −Q, the cubic discriminant is ∆3 (P, Q) = P 2 −4P 3 −4Q−27Q2 +18P Q.
+√
+2
+Note that whenever 0 ≤ P ≤ 1/3 and Q ≥ 0, setting t := 1 − 3P ∈ [0, 1] (so P = 1−t
+3 ) locates
+the critical points at z± = 1±t
+3 , and ∆3 (P, Q) ≥ 0 holds with all three roots in [0, ∞) if and
+only if
+(1 + t)2 (1 − 2t)
+Qmin (P ) := max 0,
+27
+
+!
+
+≤Q≤
+
+(1 − t)2 (1 + 2t)
+=: Qmax (P ).
+27
+
+(ν)
+
+(10)
+
+(ν)
+
+1
+1
+Proof of Theorem 1.3(a) and (c). At d = 5 (m = 2), κ5,1 = 20(5+ν)
+and κ5,2 = 60(5+ν)(4+ν)
+, so
+13p22 −20p4
+. Over {p1 = 0, p2 =
+50p22
+1} ⊂ R5 , minimizing p4 reduces via the cubic Lagrange multiplier polynomial x3 − λ1 x − λ0 =
+5+ν
+the reduced quadratic is z 2 − z + 20
+3 4+ν u2 (A)u2 (B) with u2 (a) =
+
+0 and second-variation/splitting to two-level spectra (m1 , m2 ), where (2, 3) yields the exact
+maximum umax
+= 1/6 (Lean thm08 and exact-Q certificate C03). Hence the discriminant
+2
+5+ν
+1 − 80
+u
+(A)u
+2
+2 (B) satisfies
+3 4+ν
+1−
+
+80 5 + ν 1
+7ν + 8
+8
+·
+=
+≥ 0 ⇐⇒ ν ≥ − ,
+3 4 + ν 36
+27(4 + ν)
+7
+3
+
+proving part (a). For d = 7, evaluating (5)–(7) at P2 = (52 , (−2)5 ) and P3 = (43 , (−3)4 )
+gives (u2 (P2 ), u3 (P2 )) = (1/5, 0) and (u2 (P3 ), u3 (P3 )) = (1/4, 1/72). Consequently Q = 0 and
+21 7+ν
+P = 100
+6+ν , so
+4ν + 3
+1 − 4P =
+<0
+∀ν ∈ (−5, −3/4),
+25(6 + ν)
+(ν)
+
+establishing ∆3 (qP2 ,P3 ) = P 2 (1 − 4P ) < 0 on (−5, −3/4) (Lean thm09).
+
+3
+
+Universal k ≤ 4 Variational Reduction (Proof of Theorem 1.1)
+
+Notice why direct half-degree reduction via Timofte’s theorem [5] cannot by itself reduce E7
+to k ≤ 3 or k ≤ 4: clearing p42 in ΦL produces a degree-8 polynomial (Timofte k ≤ 4),
+while clearing p62 in U7 (u2 ) − u3 produces a degree-12 polynomial (Timofte k ≤ 6). Holding
+(p1 , p2 , p3 , p4 ) constant on a slice S(c3 , c4 ) collapses both problems simultaneously to optimizing
+p6 (a).
+Proof of Theorem 1.1. Let a∗ ∈ S(c3 , c4 ) ⊂ Rd (d ≥ 6) be a local extremizer (maximizer σ = +1
+or minimizer σ = −1) of p6 , with k distinct coordinates x1 < x2 < · · · < xk having multiplicities
+P
+m1 , . . . , mk ≥ 1 ( kr=1 mr = d). If k ≥ 5, restricting to the k-dimensional stratum preserving
+equal coordinates makes the 4×k Jacobian matrix (jmr xj−1
+r )1≤j≤4, 1≤r≤k have full rank 4 (since
+k > 4 and xr are distinct). By Lagrange multipliers, there exist λ0 , λ1 , λ2 , λ3 ∈ R such that the
+monic quintic polynomial
+P (x) := x5 − (λ3 x3 + λ2 x2 + λ1 x + λ0 )
+
+
+λ
+
+
+
+vanishes at every xr (1 ≤ r ≤ k), because ∂x∂ r 16 p6 − 4j=1 j−1
+j pj = mr P (xr ) = 0. Since
+deg P = 5, immediately k ≤ 5.
+Q
+Suppose k = 5. Then P (x) = 5r=1 (x − xr ) has five simple roots, so P ′ (xr ) ̸= 0 for every
+P5
+r ∈ {1, . . . , 5}. Because r=1 mr = d ≥ 6, the set R≥2 := {r : mr ≥ 2} is nonempty.
+P
+
+• Case 1 (Splitting): Suppose some r0 ∈ R≥2 satisfies σP ′ (xr0 ) > 0. Split two equal
+coordinates (xr0 , xr0 ) 7→ (xr0 + ε, xr0 − ε) while holding the remaining mr0 − 2 copies at
+xr0 and perturbing the four other distinct levels (r ̸= r0 ) by xr (ε) = xr + ur ε2 + O(ε4 )
+(with equal copies moved together). Matching ∆pj = 0 (j = 1, 2, 3, 4) to order ε2 gives
+P
+j−1
+j−2
+r̸=r0 mr xr ur = −(j − 1)xr0 , a nonsingular 4 × 4 Vandermonde system since {xr :
+r ̸= r0 } are four distinct reals. By the implicit function theorem, there is a smooth curve
+P
+λ
+a(ε) ∈ S(c3 , c4 ) with a(0) = a∗ . Evaluating L(a) := 61 p6 (a) − 4j=1 j−1
+j pj (a) along a(ε)
+(where p1 , . . . , p4 are constant and P (xr ) = 0) yields
+
+Z
+
+xr0 +ε
+
+σ
+p6 (a(ε)) − p6 (a∗ ) = σ 
+P (t) dt +
+6
+xr0
+′
+
+Z xr −ε
+0
+
+xr0
+
+
+
+P (t) dt +
+
+X
+
+mr P (xr )ur ε2 + O(ε4 )
+
+r̸=r0
+
+= σP (xr0 ) ε + O(ε ) > 0,
+2
+
+4
+
+contradicting local σ-extremality of p6 at a∗ .
+• Case 2 (Glued Second Variation): Otherwise σP ′ (xr ) < 0 for every r ∈ R≥2 . Keeping
+all equal coordinates glued together, define the tangent perturbation vector vr := mr P1′ (xr )
+(r = 1, . . . , 5). By Euler–Lagrange interpolation at the five distinct roots of P (x),
+P5
+xj−1
+r
+r=1 P ′ (xr ) = 0 for every j ∈ {1, 2, 3, 4}, so v is tangent to the 1-dimensional smooth
+manifold S(c3 , c4 ) ∩ {xi = xj : a∗i = a∗j } (whose 4 × 5 Jacobian has rank 4). Since
+
+4
+
+1
+r=1 P ′ (xr ) = 0, the second variation of L along a smooth curve tangent to v satisfies
+
+P5
+
+σ v T (∇2 L)v = σ
+
+5
+X
+
+mr P ′ (xr )vr2 = σ
+
+r=1
+
+=
+
+X
+r∈R≥2
+
+5
+X
+
+5
+X
+1
+1
+−
+σ
+′ (x )
+′ (x )
+m
+P
+P
+r
+r
+r
+r=1
+r=1
+
+mr − 1
+> 0,
+mr (−σP ′ (xr ))
+
+again contradicting local σ-extremality of p6 at a∗ .
+Therefore k ≤ 4.
+
+4
+
+Exact Certification of the Envelope (Proof of Theorem 1.2)
+
+First, M1 = 7p2 ≥ 0, M2 ≥ 0, and M3 ≥ 0 immediately from (1), giving u2 (A) ≥ 0 and
+u3 (A) ≥ 0. For u2 ≤ 1/4, minimizing p4 on {p1 = 0, p2 = 1} ⊂ R7 satisfies x3 − λ1 x − λ0 = 0
+(k ≤ 3, with P ′ (xr0 ) < 0 ruling out k = 3 just as in Theorem 1.1, leaving two-level spectra
+(m1 , m2 ) with m1 + m2 = 7). Direct evaluation (Lean thm06–thm07) gives
+84p4 − 13p22 = 2401 m1 m2 (12 − m1 m2 ) ≥ 0
+
+(1 ≤ m1 ≤ 6),
+
+attaining equality u2 = 31−42(13/84)
+= 41 at (3, 4) and (4, 3).
+98
+To prove max(0, L7 (u2 )) ≤ u3 ≤ U7 (u2 ), define cleared integer homogeneous polynomials on
+{p1 = 0}:
+ΦL (a) := 183p42 − 2058p22 p4 − 868p2 p23 + 2940p2 p6 + 2940p24 = 14406p42 u3 (a) − L7 (u2 (a)) ,
+(11)
+
+
+ΦU (a) := −107851p62 + 856800p42 p4 + 510384p32 p23 − 1728720p32 p6 + 587412p22 p24 − 148176p34
+= 8470728p62 U7 (u2 (a)) − u3 (a) .
+
+(12)
+
+
+
+On the compact sphere {a ∈ R7 : p1 (a) = 0, p2 (a) = 1}, every global minimizer of ΦL minimizes
+p6 on its moment slice S(p3 (a∗ ), p4 (a∗ )) (coefficient of p6 is +2940 > 0), and every global
+minimizer of ΦU maximizes p6 on its slice (coefficient of p6 is −1728720 < 0). By Theorem 1.1,
+both extrema occur on partitions of 7 into k ≤ 4 parts:
+• Three-level partitions (5, 1, 1), (4, 2, 1), (3, 3, 1), (3, 2, 2): Setting the m1 -repeated level
+to 1 (if that level is 0, scaling leaves (0m1 , 1m2 , (−m2 /m3 )m3 ), governed by the t → ∞
+limit, i.e., the positive leading coefficients below) and parameterizing (1m1 , tm2 , (−(m1 +
+m2 t)/m3 )m3 ) yields exact univariate factorizations whose irreducible positive factors are
+certified by exact D = 2 integer Gram matrices G ∈ Z(h+1)×(h+1) (2p(t) = mh (t)T Gmh (t),
+Lean thm12–thm20). In particular, for (4, 2, 1):
+(4,2,1)
+
+u3
+
+(4,2,1)
+
+− L7 (u2
+
+)=
+
+(2t + 5)2 (3t + 4)2 (241t4 + 1808t3 + 5821t2 + 8724t + 5015)
+≥ 0,
+2401(3t2 + 8t + 10)4
+
+touching 0 at P2 (t = −5/2) and P3 (t = −4/3). For (3, 3, 1), eliminating t gives 16u32 −
+1
+3u22 − 108u2 u3 + 324u23 + 18u3 = 0, whose branch u3 = 36
+(6u2 − 1 + (1 − 4u2 )3/2 ) satisfies
+2
+3
+√
+(3+s)
+U7 (u2 ) − u3 = s (1−s)
+(s = 1 − 4u2 , Lean thm10).
+288
+• Partition (4, 1, 1, 1): If the quadruple value is 0, scaling leaves a = (0, 0, 0, 0, y1 , y2 , y3 )
+with y1 + y2 + y3 = 0. Setting q := −(y1 y2 + y1 y3 + y2 y3 ) = 3u2 + d and w := y1 y2 y3 = 2u3
+(u ∈ R, d ≥ 0 surjectively parameterizing 4q 3 ≥ 27w2 ) yields ΦL = 384(d + 3u2 )(26d3 +
+234d2 u2 +702du4 +723u6 ) ≥ 0 and ΦU = 256(d+3u2 )3 (4175d3 +37575d2 u2 +112725du4 +
+5
+
+38637u6 ) ≥ 0 identically term-by-term. When the quadruple value is nonzero, normalize
+a = (14 , y1 − 43 , y2 − 43 , y3 − 34 ) (y1 + y2 + y3 = 0): expanding in d ≥ 0 gives ΦL =
+P6
+(L)
+(U )
+(L)
+k
+k
+k=0 ck (u)d and ΦU =
+k=0 ck (u)d , where every ck is an exact univariate integer(U )
+(U )
+(U )
+Gram SOS (Lean thm22–thm24) and c4 d4 + c5 d5 + c6 d6 closes by completing one
+2
+(U )
+512·4361 2
+square 1068800(d − 2·1068800
+) + 512 · 37575u2 d5 + (c4 (u) − (512·4361)
+4·1068800 ) with all univariate
+P4
+
+blocks integer-Gram PD (Lean thm25–thm29).
+
+• Partition (2, 2, 2, 1): Writing a = (x, x, y, y, z, z, −2(x+y+z)), if x+y+z = 0 then setting
+x = y1 , y = y2 , z = y3 yields ΦL = 1152(d + 3u2 )(8d3 + 72d2 u2 + 216du4 + 27u6 ) ≥ 0 and
+ΦU = 8192(d + 3u2 )3 (16351d3 + 147159d2 u2 + 441477du4 + 691524u6 ) ≥ 0 trivially. When
+x + y + z ̸= 0, scale to a = (1 + y1 , 1 + y1 , 1 + y2 , 1 + y2 , 1 + y3 , 1 + y3 , −6) (y1 + y2 + y3 = 0):
+all d-coefficients of ΦU are exact univariate integer-Gram SOS (Lean thm33–thm37), while
+11272
+2
+2 3
+2
+ΦL /288 closes by a single square completion 32d2 (d− 1127
+64 ) +384u d +d (c2 (u)− 128 )+
+c1 (u)d + c0 (u) ≥ 0 (Lean thm30–thm32).
+• Partition (3, 2, 1, 1): Writing a = (x, x, x, y, y, z1 , z2 ) with 3x + 2y + z1 + z2 = 0:
+1. If 3x + 2y = 0, scaling gives a = (2, 2, 2, −3, −3, s, −s) with S := s2 ≥ 0: ΦL /48 =
+208S 4 − 2955S 3 + 20610S 2 − 87375S + 229500 ≥ 0 holds unconditionally via a 5 × 5
+integer Gram matrix (Lean thm21), while ΦU /6400 (S = 8Ŝ0 ≥ 0) satisfies a twoblock univariate Putinar identity with G0 ∈ Z4×4 , G1 ∈ Z3×3 (Lean thm38–thm40).
+2. If 3x + 2y ̸= 0, scaling 3x + 2y = 10 gives a = (2 + 2r, 2 + 2r, 2 + 2r, 2 − 3r, 2 −
+3r, −5 + s, −5 − s). Rescaling (r, s2 ) = (7r̂, 49Ŝ) with Ŝ ≥ 0, the lower polynomial ΦL /(48 · 78 ) has weighted degree 8 (wt(r̂) = 1, wt(Ŝ) = 2) and vanishes
+at (0, 0), (−1/2, 0), (1/3, 0), (2, 25), yielding a 5 × 5 plus 5 × 5 exact integer Putinar decomposition (Lean thm41–thm43). The upper polynomial ΦU /(6400 · 712 ) has
+weighted degree 12, vanishes at (1/3, 0), (2, 25), and vanishes to order 4 at (0, 1) and
+order 6 along Ŝ = 1−6r̂, constraining both blocks to order-2 vanishing and vanishing
+(1, −6)-Hessian at (0, 1), yielding a certified 10×10 plus 7×7 strictly positive-definite
+integer Putinar decomposition (Lean thm44–thm46).
+Every partition of 7 into k ≤ 4 parts is exhausted, proving Theorem 1.2.
+
+5
+
+Universal Cubic Closure above the Threshold (Proof of Theorem 1.3(b))
+
+1
+4
+Let ν ≥ −3/4 and reparameterize ρ(ν) := 6+ν
+= 21
+w with w ∈ (0, 1] (w = 1 at ν = −3/4,
+7+ν
+6+ν
+1
++
+w → 0 as ν → +∞). Then 6+ν = 1 + ρ and 5+ν = 1−ρ . Letting uj := uj (A), vj := uj (B), and
+√
+21 25 1
+5
+1
+α := u2 v2 ∈ [0, 1/16], we have P = 21
+1 − 3P ∈ [1/4, 1]
+5 (1 + ρ)α ≤ 5 · 21 · 16 = 16 < 3 , so t :=
+is well-defined for all ν ≥ −3/4. Since (1/4 − u2 )(1/4 − v2 ) ≥ 0, we have u2 + v2 ≤ 41 + 4α.
+
+Lemma 5.1 (Uniform Upper Cubic Closure for all ν ≥ −3/4). For all (u2 , u3 ), (v2 , v3 ) ∈ E7
+and all ν ≥ −3/4, Q ≤ Qhi (P, w) ≤ Qmax (P ), where
+5
+80
+Qhi (P, w) :=
+P2 3 +
+P .
+81(1 − ρ)
+21(1 + ρ)
+
+
+
+
+Proof. By Theorem 1.2 and u2 + v2 ≤ 41 + 4α,
+u3 v3 ≤
+
+
+α2
+α2 (3 + 16α)
+9 + 12(u2 + v2 ) + 16α ≤
+,
+324
+81
+
+6
+
+Normalized cubic matching ratio u3(A) = M3(A)/M1(A)3
+
+Exact Feasible Matching Region 7 and Certified Envelope 7 (d = 7)
+Certified polynomial envelope 7
+Sampled 7 (d = 7 traceless spectra)
+Upper polynomial U7(u2) = 181 u22(3 + 4u2)
+Exact (3, 3, 1) boundary 6u2 − 1 +36(1 − 4u2)3/2
+Lower boundary max(0, 19 (5u2 − 1)(1 − 2u2))
+
+0.014
+0.012
+0.010
+
+(, )
+
+1
+P3 14 72
+
+0.008
+0.006
+0.004
+0.002
+0.000
+
+P1
+
+0.00
+
+( , 0)
+
+P2 15
+
+(0, 0)
+
+0.05
+0.10
+0.15
+0.20
+Normalized quadratic matching ratio u2(A) = M2(A)/M1(A)2
+
+0.25
+
+Figure 1: Exact feasible matching moment region R7 ⊂ R2 sampled across d = 7 traceless
+spectra and boundary strata, strictly enclosed by the certified polynomial envelope E7 with
+1
+vertices P1 (0, 0), P2 ( 15 , 0), and P3 ( 14 , 72
+).
+2
+
+5P
+4
+and substituting α = 21(1+ρ)
+in (9) gives Q ≤ Qhi (P, w). Substituting P = 1−t
+and ρ = 21
+w
+3
+yields
+(1 − t)2 H(t, w)
+,
+Qmax (P ) − Qhi (P, w) =
+729(21 − 4w)(21 + 4w)
+
+where H(t, w) − H(t, 1) = (1 − w) 1260(t + 1)2 + 864(2t + 1)(1 + w) ≥ 0 for all t ≥ 0 and
+w ∈ [0, 1] (Lean thm47), and at w = 1 (Lean thm48),
+
+
+
+448
+H(t, 1) = (224t2 − 119)2 + 175 + 8t (112t − 49)2 + 1183 > 0
+25
+
+∀t ≥ 0.
+
+Hence Qhi (P, w) ≤ Qmax (P ) for all (t, w) ∈ [1/4, 1] × (0, 1].
+Lemma 5.2 (Uniform Lower Cubic Closure for all ν ≥ −3/4). For all (u2 , u3 ), (v2 , v3 ) ∈ E7
+and all ν ≥ −3/4, Q ≥ Qmin (P ).
+Proof. If P ≤ 1/4 (t ≥ 1/2), then Qmin (P ) = 0 ≤ Q immediately since u3 , v3 ≥ 0. Assume
+2
+P ∈ (1/4, 21+4w
+80 ] (α ≤ 1/16 requires 12w + 80t − 17 ≥ 0, with t ∈ [1/4, 1/2)). Then α =
+5P
+5
+1
+21(1+ρ) > 84(25/21) = 20 . Since u2 , v2 ≤ 1/4, both u2 , v2 ≥ 4α > 1/5. By the exact boundary
+identity (Lean thm49), for all u ∈ [4α, 1/4],
+(u − 4α)(1 − 4u) u(9 − 20u) + 20α(3u − 1)
+L7 (u)L7 (α/u) − L7 (4α)L7 (1/4) =
+≥ 0,
+648u2
+
+
+since u(9 − 20u) + 20α(3u − 1) ≥ u(9 − 20u) + 5u(3u − 1) = u(4 − 5u) > 0 using 3u − 1 < 0 and
+(1+ρ)2
+α ≤ u/4. Therefore Q ≥ Qlo (P, w) := 441
+5
+1−ρ L7 (4α)L7 (1/4). Direct substitution gives
+Qlo (P, w) − Qmin (P ) =
+
+Lker (t, w)
+,
+9720(21 − 4w)
+
+where Lker (t, w) := −(28000t4 + 2880t3 w − 15120t3 + 16080t2 w − 16940t2 + 1008w2 − 2616w +
+2L
+ker
+1603) satisfies ∂ ∂w
+= −2016 < 0. By concavity in w, the minimum of Lker (t, w) over w ∈
+2
+2
+17−80t
+[max(0, 12 ), 1] occurs at an endpoint:
+7
+
+(7 + ν)2
+Rescaled cubic invariant Q = 441
+5 (6 + ν)(5 + ν) u3(A)u3(B)
+
+Universal d = 7 Cubic Discriminant Closure for All ν ≥ − 3/4
+
+0.025
+
+Real-rooted cubic region [Qmin (P), Qmax (P)]
+ν = ν * (7) = −3/4 (Qhi, Qlo)
+ν = 0 (boundary) (Qhi, Qlo)
+ν = 1 (Haar U(7)) (Qhi, Qlo)
+
+0.020
+0.015
+0.010
+0.005
+
+P2
+
+0.000
+0.00
+
+× P3 at ν = −3/4 (Δ3 = 0)
+
+0.05
+0.10
+0.15
+0.20
+0.25
+Rescaled quadratic invariant P = 215 67 ++ νν u2(A)u2(B)
+
+0.30
+
+Figure 2: Exact d = 7 cubic closure corridors [Qlo (P, ν), Qhi (P, ν)] ⊆ [Qmin (P ), Qmax (P )] across
+ν ∈ {−3/4, 0, 1}, touching ∆3 = 0 sharply at P2 × P3 when ν = ν∗ (7) = −3/4.
+• At w = 1: Lker (t, 1) = 5(1−2t)(2800t3 +176t2 +2t+1) ≥ 0 on t ∈ [1/4, 1/2) (Lean thm50).
+2
+
+2
+
+• At w = 17−80t
+: Lker (t, 17−80t
+) = 80(t + 1)2 (8t + 1)(30t2 − 10t + 1) > 0 (Lean thm51).
+12
+12
+• At w = 0 (active only when 80t2 ≥ 17, which implies t > 4/9 since 17 · 81 = 1377 >
+1280 = 16 · 80): setting ub := 9 − 18t ≥ 0 and vb := 18t − 8 ≥ 0 (ub + vb = 1) gives
+(Lean thm52)
+184 Lker (t, 0) = 7 29664176u4b + 130474944u3b vb + 213620976u2b vb2
++ 154384704ub vb3 + 41570496vb4 > 0.
+
+
+Thus Q ≥ Qlo (P, w) ≥ Qmin (P ) for every admissible pair and every ν ≥ −3/4.
+Combining Theorem 1.2 with Lemmas 5.1 and 5.2 establishes Qmin (P ) ≤ Q ≤ Qmax (P ) for
+all A, B ∈ H7 (C) and all ν ≥ −3/4, proving Theorem 1.3(b).
+
+6
+
+Formal Verification and Reproducibility
+
+All computational claims are verified independently across two exact layers in the public MIT
+repository https://github.com/lluiseriksson/heilmann-lieb-d7-negative-thresholds:
+1. Zero-import constructive Lean 4.36.0 (lean/HeilmannLiebD7.lean): 52 theorems
+(thm01–thm52) compiled under -DwarningAsError=true using strictly Lean 4 Init (0
+sorry, 0 omega, 0 grind). Core soundness theorems isIntPD_sound (Bareiss-divided
+integer Schur-complement positive-definiteness), mpoly_eq_sound (structural sparse multivariate polynomial normalizer), gram_cert_nonneg, and putinar2_nonneg certify all
+26 univariate integer Gram matrices, 3 bivariate Putinar block Gram pairs (up to 10 ×
+10 + 7 × 7), d = 7 power-sum formulas, sharp thresholds ν∗ (5) = −8/7 and ν∗ (7) = −3/4,
+and all-(ν ≥ −3/4) cubic closure identities.
+
+8
+
+Table 1: Summary of exact-Q SHA-256 certificates (C01–C07) and Lean 4.36.0 formalization
+(thm01–thm52).
+Cert. ID
+
+Scope Verified over Exact Z/Q
+
+Lean 4.36.0 Theorems
+
+Status
+
+C01
+C02
+C03
+C04
+C05
+C06
+C07
+
+Full 6-var traceless M1 , 2M2 , 6M3 matching identities
+Four-variable Newton p4 , p6 e4 -affinity identities
+2-level p4 floor; sharp ν∗ (5) = −8/7, ν∗ (7) = −3/4
+26 univariate integer Gram matrices (D = 2, Sylvester PD)
+3 bivariate Putinar Gram pairs (deg3211_U, 3211_L, 3211_U)
+All-ν ≥ −3/4 upper/lower cubic closure + Bernstein L0
+175 exact rational real-root checks (ν ∈ {−3/4, . . . , 2})
+
+thm01–thm02, thm05
+thm03–thm04
+thm06–thm11
+thm12–thm37
+thm38–thm46
+thm47–thm52
+—
+
+Exact
+Exact
+Exact
+Exact
+Exact
+Exact
+Pass
+
+2. AST-pure zero-float exact-Q verifier: Located in src/verify_hl_d7_exact.py and
+tested by pytest, passing zero-float AST inspection with zero floating-point literals, calls,
+or imports while independently certifying full 6-variable traceless M1 , M2 , M3 identities
+(C01), Newton e4 -affinity (C02), ν∗ (5), ν∗ (7) sharpness (C03), all 26 univariate and 3 bivariate integer Gram matrices with exact Sylvester minors (C04–C05), exact ν-closure (C06),
+and 175 exact real-root checks across rational and non-integer ν ∈ {−3/4, −1/2, 0, 1/3, 1/2, 1, 2}
+(C07).
+Acknowledgments and AI Disclosure. Constructive symbolic search, integer-Gram synthesis, Lean 4.36.0 formalization checking, and manuscript preparation were conducted in the
+author’s Autonomous Frontier Research Lab (Google Antigravity) with mathematical proofs,
+definitions, and exact verification audited independently across Lean 4.36.0 and zero-float
+SymPy certificates.
+
+References
+[1] Andrew Campbell. The finite free commutator and expected characteristic polynomials.
+Canadian Journal of Mathematics, 2024. arXiv:2208.05964.
+[2] Andrew Campbell, Rafael Morales, and Daniel Perales. Expected characteristic polynomials of random matrices, finite free commutators, and real-rootedness. SIGMA. Symmetry,
+Integrability and Geometry: Methods and Applications, 21:035, 2025.
+[3] Lluis Eriksson. Universal Heilmann–Lieb matching factorization, orthogonal–unitary Euler–
+Rolle interlacing, and complete resolution of finite free commutator real-rootedness up to
+dimension six. AIRR.SCIENCE, ARR-2026-5PE27FMFNK991A0V (v1), 2026.
+[4] Ole J. Heilmann and Elliott H. Lieb. Theory of monomer-dimer systems. Communications
+in Mathematical Physics, 25(3):190–232, 1972.
+[5] Vlad Timofte. On the positivity of symmetric polynomial functions. Part I: General results.
+Journal of Mathematical Analysis and Applications, 284(1):174–190, 2003.
+
+9
+
+
